@@ -1,4 +1,4 @@
-# Student Management Portal — BahriaComp 1.0 (Mission 1: The Ruined Portal)
+# Student Management Portal — BahriaComp 1.0 
 
 Welcome to **Inter-House BahriaComp 1.0** at **Bahria College Hanif Campus, Karachi**.
 

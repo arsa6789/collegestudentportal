@@ -1,13 +1,34 @@
-import { useState } from "react";
-import { validateNewStudent } from "../utils/studentUtils";
+import { useEffect, useRef, useState } from "react";
+import { validateNewStudent, isDuplicateRollNumber } from "../utils/studentUtils";
 
-export default function AddStudentModal({ isOpen, onClose, onSave }) {
+export default function AddStudentModal({ isOpen, onClose, onSave, students = [] }) {
   const [name, setName] = useState("");
   const [rollNumber, setRollNumber] = useState("");
   const [studentClass, setStudentClass] = useState("HSSC-I");
   const [section, setSection] = useState("A");
   const [error, setError] = useState("");
+  const nameRef = useRef(null);
 
+  // Focus the name field when the modal opens.
+  useEffect(() => {
+    if (isOpen) {
+      nameRef.current?.focus();
+    }
+  }, [isOpen]);
+
+  // Close on Escape key.
+  useEffect(() => {
+    if (!isOpen) return;
+    function onKeydown(e) {
+      if (e.key === "Escape") {
+        handleCancel();
+      }
+    }
+    document.addEventListener("keydown", onKeydown);
+    return () => document.removeEventListener("keydown", onKeydown);
+  }, [isOpen]);
+
+  // Early return AFTER all hooks (Rules of Hooks: hooks must run in same order every render)
   if (!isOpen) return null;
 
   function handleSubmit(e) {
@@ -16,6 +37,10 @@ export default function AddStudentModal({ isOpen, onClose, onSave }) {
     const validationError = validateNewStudent(formData);
     if (validationError) {
       setError(validationError);
+      return;
+    }
+    if (isDuplicateRollNumber(students, rollNumber)) {
+      setError("A student with this roll number already exists.");
       return;
     }
 
@@ -33,9 +58,22 @@ export default function AddStudentModal({ isOpen, onClose, onSave }) {
     onClose();
   }
 
+  function handleBackdropClick(e) {
+    // Close only when clicking the backdrop, not the modal card.
+    if (e.target === e.currentTarget) {
+      onClose();
+    }
+  }
+
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="add-student-title">
-      <div className="modal-card">
+    <div
+      className="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="add-student-title"
+      onClick={handleBackdropClick}
+    >
+      <div className="modal-card" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h2 id="add-student-title">Add New Student</h2>
           <button type="button" className="icon-close" onClick={handleCancel} aria-label="Close">
@@ -49,6 +87,7 @@ export default function AddStudentModal({ isOpen, onClose, onSave }) {
           <div className="form-field">
             <label htmlFor="student-name">Student Name</label>
             <input
+              ref={nameRef}
               id="student-name"
               type="text"
               placeholder="e.g. Omar Farooq"

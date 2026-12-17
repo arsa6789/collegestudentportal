@@ -194,6 +194,24 @@ export const initialResults = [
     totalMarks: 100,
     grade: "A+",
   },
+  {
+    id: "res-9",
+    studentName: "Usman Qureshi",
+    rollNumber: "BCHC-1203",
+    subject: "Physics",
+    obtainedMarks: 76,
+    totalMarks: 100,
+    grade: "B+",
+  },
+  {
+    id: "res-10",
+    studentName: "Fatima Shah",
+    rollNumber: "BCHC-1204",
+    subject: "Chemistry",
+    obtainedMarks: 89,
+    totalMarks: 100,
+    grade: "A",
+  },
 ];
 
 export const recentActivityItems = [

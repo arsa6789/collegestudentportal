@@ -26,6 +26,14 @@ export function validateNewStudent(formData) {
   return "";
 }
 
+export function isDuplicateRollNumber(students, rollNumber, excludeId = null) {
+  const q = rollNumber.trim().toLowerCase();
+  if (!q) return false;
+  return students.some(
+    (s) => s.rollNumber.trim().toLowerCase() === q && s.id !== excludeId
+  );
+}
+
 export function createStudentRecord(formData) {
   return {
     id: `stu-${Date.now()}`,

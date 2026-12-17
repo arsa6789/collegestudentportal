@@ -5,9 +5,18 @@ const NAV_ITEMS = [
   { id: "results", label: "Results" },
 ];
 
-export default function Sidebar({ activePage, onNavigate }) {
+export default function Sidebar({ activePage, onNavigate, sidebarOpen, onToggle }) {
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar ${sidebarOpen ? "open" : ""}`} aria-label="Primary navigation">
+      <button
+        type="button"
+        className="nav-close"
+        onClick={() => onToggle(false)}
+        aria-label="Close navigation"
+      >
+        ×
+      </button>
+
       <div className="sidebar-brand">
         <div className="brand-badge">BCHC</div>
         <div>
@@ -22,7 +31,10 @@ export default function Sidebar({ activePage, onNavigate }) {
             key={item.id}
             type="button"
             className={`nav-item ${activePage === item.id ? "active" : ""}`}
-            onClick={() => onNavigate(item.id)}
+            onClick={() => {
+              onNavigate(item.id);
+              onToggle(false);
+            }}
           >
             <span className="nav-dot" />
             <span>{item.label}</span>
@@ -41,6 +53,10 @@ export default function Sidebar({ activePage, onNavigate }) {
           </div>
         </div>
       </div>
+
+      {sidebarOpen && (
+        <div className="sidebar-overlay" onClick={() => onToggle(false)} aria-hidden="true" />
+      )}
     </aside>
   );
 }

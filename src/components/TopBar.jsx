@@ -5,7 +5,7 @@ const PAGE_TITLES = {
   results: "Results",
 };
 
-export default function TopBar({ activePage }) {
+export default function TopBar({ activePage, sidebarOpen, onToggleMenu }) {
   const formattedDate = new Date().toLocaleDateString("en-PK", {
     weekday: "long",
     day: "numeric",
@@ -16,6 +16,15 @@ export default function TopBar({ activePage }) {
   return (
     <header className="topbar">
       <div>
+        <button
+          type="button"
+          className="menu-toggle"
+          onClick={() => onToggleMenu(!sidebarOpen)}
+          aria-label={sidebarOpen ? "Close menu" : "Open menu"}
+          aria-expanded={sidebarOpen}
+        >
+          ☰
+        </button>
         <h1 className="page-title">{PAGE_TITLES[activePage] || "Dashboard"}</h1>
         <p className="welcome-text">Welcome back, College Administrator</p>
       </div>

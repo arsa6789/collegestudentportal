@@ -1,35 +1,32 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import AddStudentModal from "../components/AddStudentModal";
-import { calculateAttendancePercentage } from "../utils/attendanceUtils";
+import { getStudentAttendanceStats } from "../utils/attendanceUtils";
 import { createStudentRecord, searchStudents, sortStudentsByName } from "../utils/studentUtils";
 
-export default function StudentsPage({ students, onAddStudent, onDeleteStudent }) {
+export default function StudentsPage({ students, attendance, onAddStudent, onDeleteStudent }) {
   const [searchQuery, setSearchQuery] = useState("");
-  const [displayedStudents, setDisplayedStudents] = useState(students);
-  const [searchMessage, setSearchMessage] = useState("");
+  const [sortByName, setSortByName] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState(null);
 
-  useEffect(() => {
-    setDisplayedStudents(students);
-  }, [students]);
-
-  function handleSearch() {
-    const { results, message } = searchStudents(students, searchQuery);
-    setDisplayedStudents(results);
-    setSearchMessage(message);
+  // Displayed list is derived from students + search query + sort (not stored as separate state),
+  // so add/delete during an active search no longer wipes the search results.
+  const search = searchStudents(students, searchQuery);
+  let displayedStudents = [...search.results];
+  const searchMessage = search.message;
+  if (sortByName) {
+    displayedStudents = sortStudentsByName(displayedStudents);
   }
 
   function handleSortByName() {
-    const sorted = sortStudentsByName(students);
-    setDisplayedStudents([...sorted]);
-    setSearchMessage("");
+    // Sort the currently displayed (searched) list, not the full list.
+    // Toggles sort on/off so the user can return to search order.
+    setSortByName((prev) => !prev);
   }
 
   function handleResetStudents() {
     setSearchQuery("");
-    setSearchMessage("");
-    setDisplayedStudents(students);
+    setSortByName(false);
   }
 
   function openAddStudentForm() {
@@ -63,24 +60,19 @@ export default function StudentsPage({ students, onAddStudent, onDeleteStudent }
 
         <div className="toolbar">
           <div className="search-group">
-            <input
-              type="text"
-              className="search-field"
-              placeholder="Search by student name or roll number..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-            <button
-              type="button"
-              className="btn btn-navy"
-              onClick={handleSearch}
-            >
-              Search
-            </button>
+            <form onSubmit={(e) => e.preventDefault()}>
+              <input
+                type="text"
+                className="search-field"
+                placeholder="Search by student name or roll number..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </form>
           </div>
 
           <div className="toolbar-actions">
-            <button type="button" className="btn btn-secondary" onClick={handleSortByName}>
+            <button type="button" className="btn btn-navy" onClick={handleSortByName}>
               Sort by Name
             </button>
             <button type="button" className="btn btn-outline" onClick={handleResetStudents}>
@@ -92,7 +84,7 @@ export default function StudentsPage({ students, onAddStudent, onDeleteStudent }
         {searchMessage && <div className="info-banner">{searchMessage}</div>}
 
         <div className="table-wrap">
-          <table className="data-table">
+          <table className="data-table" aria-label="Student directory">
             <thead>
               <tr>
                 <th>Student Name</th>
@@ -112,14 +104,15 @@ export default function StudentsPage({ students, onAddStudent, onDeleteStudent }
                 </tr>
               ) : (
                 displayedStudents.map((student) => {
-                  const pct = calculateAttendancePercentage(student.attendedDays, student.totalDays);
+                  const stats = getStudentAttendanceStats(attendance, student.id);
+                  const pct = stats.percentage === null ? "N/A" : `${stats.percentage}%`;
                   return (
                     <tr key={student.id}>
                       <td className="cell-strong">{student.name}</td>
                       <td>{student.rollNumber}</td>
                       <td>{student.studentClass}</td>
                       <td>{student.section}</td>
-                      <td>{pct}%</td>
+                      <td>{pct}</td>
                       <td>
                         <div className="row-actions">
                           <button
@@ -206,6 +199,7 @@ export default function StudentsPage({ students, onAddStudent, onDeleteStudent }
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}
         onSave={handleSaveStudent}
+        students={students}
       />
     </div>
   );

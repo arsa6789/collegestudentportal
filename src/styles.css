@@ -865,3 +865,86 @@ select {
     grid-template-columns: 1fr;
   }
 }
+
+/* Visible focus styles for keyboard navigation */
+.btn:focus-visible,
+.nav-item:focus-visible,
+.icon-close:focus-visible,
+.btn-small:focus-visible,
+.btn-link:focus-visible,
+.menu-toggle:focus-visible,
+.nav-close:focus-visible {
+  outline: 3px solid #9bb8df;
+  outline-offset: 2px;
+}
+
+/* Mobile: hamburger menu + slide-out sidebar */
+.menu-toggle,
+.nav-close {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--border);
+    background-color: var(--bg-surface);
+    border-radius: var(--radius-sm);
+    color: var(--text-main);
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .nav-close {
+    display: block;
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    background: transparent;
+    border: none;
+    font-size: 1.5rem;
+    color: #ffffff;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+  }
+
+  .sidebar {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(12, 34, 64, 0.4);
+    z-index: 55;
+  }
+
+  /* Single-column stats on narrow screens */
+  @media (max-width: 480px) {
+    .stats-grid,
+    .summary-strip {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+/* Ensure tables scroll horizontally on very small screens (already have overflow-x) */
+.table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}

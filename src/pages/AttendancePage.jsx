@@ -1,16 +1,18 @@
 import { useState } from "react";
-import { DEFAULT_DATE } from "../data/sampleData";
 import { calculateAttendancePercentage, getAttendanceForDate } from "../utils/attendanceUtils";
 
 export default function AttendancePage({ students, attendance, onMarkAttendance }) {
-  const [selectedDate, setSelectedDate] = useState(DEFAULT_DATE);
+  const [selectedDate, setSelectedDate] = useState(() =>
+    new Date().toISOString().slice(0, 10)
+  );
 
   const recordsForDate = getAttendanceForDate(attendance, selectedDate);
   const recordByStudentId = new Map(recordsForDate.map((r) => [r.studentId, r]));
 
   const presentCount = recordsForDate.filter((r) => r.status === "Present").length;
   const absentCount = recordsForDate.filter((r) => r.status === "Absent").length;
-  const attendanceRate = calculateAttendancePercentage(presentCount, recordsForDate.length);
+  // Attendance Rate = Present / total enrolled students (not just the ones already marked).
+  const attendanceRate = calculateAttendancePercentage(presentCount, students.length);
 
   return (
     <div className="page-stack">
@@ -54,7 +56,7 @@ export default function AttendancePage({ students, attendance, onMarkAttendance 
         </div>
 
         <div className="table-wrap">
-          <table className="data-table">
+          <table className="data-table" aria-label="Daily attendance">
             <thead>
               <tr>
                 <th>Student Name</th>

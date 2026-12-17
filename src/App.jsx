@@ -16,7 +16,10 @@ const STORAGE_KEYS = {
 function loadFromStorage(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
+    const parsed = raw ? JSON.parse(raw) : null;
+    // Validate shape: must be an array. Fall back to defaults if corrupted.
+    if (Array.isArray(parsed)) return parsed;
+    return fallback;
   } catch {
     return fallback;
   }
@@ -24,6 +27,7 @@ function loadFromStorage(key, fallback) {
 
 export default function App() {
   const [activePage, setActivePage] = useState("dashboard");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [students, setStudents] = useState(() =>
     loadFromStorage(STORAGE_KEYS.students, initialStudents)
   );
@@ -54,6 +58,8 @@ export default function App() {
 
   function handleDeleteStudent(studentId) {
     setStudents((prev) => prev.filter((s) => s.id !== studentId));
+    // Remove orphaned attendance records for the deleted student.
+    setAttendance((prev) => prev.filter((r) => r.studentId !== studentId));
   }
 
   function handleMarkAttendance(studentId, date, status) {
@@ -73,7 +79,7 @@ export default function App() {
           studentId,
           date,
           status,
-          defaultStatus: "Present",
+          defaultStatus: status,
         },
       ];
     });
@@ -81,10 +87,19 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <Sidebar activePage={activePage} onNavigate={setActivePage} />
+      <Sidebar
+        activePage={activePage}
+        onNavigate={setActivePage}
+        sidebarOpen={sidebarOpen}
+        onToggle={setSidebarOpen}
+      />
 
       <div className="app-main">
-        <TopBar activePage={activePage} />
+        <TopBar
+          activePage={activePage}
+          sidebarOpen={sidebarOpen}
+          onToggleMenu={setSidebarOpen}
+        />
 
         <main className="app-content">
           {activePage === "dashboard" && (
@@ -94,6 +109,7 @@ export default function App() {
           {activePage === "students" && (
             <StudentsPage
               students={students}
+              attendance={attendance}
               onAddStudent={handleAddStudent}
               onDeleteStudent={handleDeleteStudent}
             />
@@ -107,7 +123,9 @@ export default function App() {
             />
           )}
 
-          {activePage === "results" && <ResultsPage results={results} />}
+          {activePage === "results" && (
+            <ResultsPage results={results} students={students} />
+          )}
         </main>
       </div>
     </div>

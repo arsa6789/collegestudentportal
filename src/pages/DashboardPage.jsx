@@ -1,14 +1,24 @@
-import { DEFAULT_DATE, recentActivityItems } from "../data/sampleData";
-import { calculateAttendancePercentage, getAttendanceForDate } from "../utils/attendanceUtils";
+import { recentActivityItems } from "../data/sampleData";
+import {
+  calculateAttendancePercentage,
+  getAttendanceForDate,
+  getStudentAttendanceStats,
+} from "../utils/attendanceUtils";
 
 export default function DashboardPage({ students, attendance }) {
-  const todayRecords = getAttendanceForDate(attendance, DEFAULT_DATE);
+  // Use the real current date (local time) instead of a hardcoded past date.
+  const today = new Date().toISOString().slice(0, 10);
+
+  const todayRecords = getAttendanceForDate(attendance, today);
   const presentToday = todayRecords.filter((r) => r.status === "Present").length;
   const absentToday = todayRecords.filter((r) => r.status === "Absent").length;
 
-  const totalAttended = students.reduce((sum, s) => sum + s.attendedDays, 0);
-  const totalPossible = students.reduce((sum, s) => sum + s.totalDays, 0);
-  const averageAttendance = calculateAttendancePercentage(totalAttended, totalPossible);
+  // Average attendance derived from attendance records (Present / total records per student),
+  // not the static attendedDays/totalDays seed values.
+  const studentStats = students.map((s) => getStudentAttendanceStats(attendance, s.id));
+  const totalAttended = studentStats.reduce((sum, { present }) => sum + present, 0);
+  const totalRecords = studentStats.reduce((sum, { total }) => sum + total, 0);
+  const averageAttendance = calculateAttendancePercentage(totalAttended, totalRecords);
 
   const recentRegistrations = [...students].slice(-5).reverse();
 
@@ -24,19 +34,19 @@ export default function DashboardPage({ students, attendance }) {
         <div className="stat-card">
           <span className="stat-label">Present Today</span>
           <strong className="stat-value text-green">{presentToday}</strong>
-          <span className="stat-meta">Marked for {DEFAULT_DATE}</span>
+          <span className="stat-meta">Marked for {today}</span>
         </div>
 
         <div className="stat-card">
           <span className="stat-label">Absent Today</span>
           <strong className="stat-value text-red">{absentToday}</strong>
-          <span className="stat-meta">Marked for {DEFAULT_DATE}</span>
+          <span className="stat-meta">Marked for {today}</span>
         </div>
 
         <div className="stat-card">
           <span className="stat-label">Average Attendance</span>
           <strong className="stat-value">{averageAttendance}%</strong>
-          <span className="stat-meta">Across current term</span>
+          <span className="stat-meta">Derived from attendance records</span>
         </div>
       </section>
 
@@ -48,7 +58,7 @@ export default function DashboardPage({ students, attendance }) {
           </div>
 
           <div className="table-wrap">
-            <table className="data-table">
+            <table className="data-table" aria-label="Recent student registrations">
               <thead>
                 <tr>
                   <th>Student Name</th>
@@ -77,11 +87,11 @@ export default function DashboardPage({ students, attendance }) {
           <section className="panel">
             <div className="panel-header">
               <h2>Attendance Overview</h2>
-              <span className="panel-sub">{DEFAULT_DATE}</span>
+              <span className="panel-sub">{today}</span>
             </div>
 
             <div className="overview-bars">
-              <div className="overview-row">
+              <div>
                 <div className="overview-labels">
                   <span>Present</span>
                   <strong>{presentToday} students</strong>
@@ -96,7 +106,7 @@ export default function DashboardPage({ students, attendance }) {
                 </div>
               </div>
 
-              <div className="overview-row">
+              <div>
                 <div className="overview-labels">
                   <span>Absent</span>
                   <strong>{absentToday} students</strong>
